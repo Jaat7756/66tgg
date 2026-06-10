@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#0F172A">
+    <title> OFFICIAL | NEXUS GATEWAY</title>
+    
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-database-compat.js"></script>
+    
+    <!-- Fonts & Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            min-height: 100vh;
+            background: radial-gradient(ellipse at 20% 30%, #0A0A1A 0%, #05050F 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* animated grid background */
+        .grid-bg {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            opacity: 0.4;
+            background-image: 
+                linear-gradient(#2a2a5a 1px, transparent 1px),
+                linear-gradient(90deg, #2a2a5a 1px, transparent 1px);
+            background-size: 50px 50px;
+            pointer-events: none;
+        }
+        
+        .glow-spot {
+            position: fixed;
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(99,102,241,0.2) 0%, rgba(0,0,0,0) 70%);
+            border-radius: 50%;
+            top: -200px;
+            right: -200px;
+            z-index: 0;
+            animation: drift 25s infinite alternate;
+        }
+        
+        .glow-spot-2 {
+            left: -200px;
+            bottom: -200px;
+            top: auto;
+            background: radial-gradient(circle, rgba(168,85,247,0.18) 0%, transparent 70%);
+            animation: drift2 20s infinite alternate;
+        }
+        
+        @keyframes drift {
+            0% { transform: translate(0,0) scale(1); }
+            100% { transform: translate(-80px, 100px) scale(1.2); }
+        }
+        @keyframes drift2 {
+            0% { transform: translate(0,0) scale(1); }
+            100% { transform: translate(80px, -60px) scale(1.3); }
+        }
+
+        /* main card - fresh cyber glass */
+        .auth-fortress {
+            position: relative;
+            z-index: 20;
+            width: 100%;
+            max-width: 500px;
+            background: rgba(12, 10, 28, 0.65);
+            backdrop-filter: blur(16px);
+            border-radius: 56px;
+            border: 1px solid rgba(99, 102, 241, 0.4);
+            box-shadow: 0 30px 60px rgba(0,0,0,0.6), 0 0 0 1px rgba(99,102,241,0.2) inset;
+            overflow: hidden;
+            transition: transform 0.4s cubic-bezier(0.2,0.9,0.4,1.1);
+        }
+
+        /* header with neon */
+        .fortress-header {
+            padding: 32px 28px 24px;
+            text-align: center;
+            background: linear-gradient(135deg, rgba(99,102,241,0.2), rgba(0,0,0,0.1));
+            border-bottom: 1px solid rgba(99,102,241,0.3);
+        }
+        
+        .logo-badge {
+            width: 90px;
+            height: 90px;
+            margin: 0 auto 16px;
+            background: linear-gradient(145deg, #4F46E5, #7C3AED);
+            border-radius: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 15px 35px rgba(79,70,229,0.4);
+            transform: rotate(5deg);
+            transition: transform 0.3s;
+        }
+        .logo-badge i {
+            font-size: 48px;
+            color: white;
+            filter: drop-shadow(0 2px 5px rgba(0,0,0,0.3));
+            transform: rotate(-5deg);
+        }
+        .fortress-header h1 {
+            font-size: 28px;
+            font-weight: 800;
+            background: linear-gradient(120deg, #FFFFFF, #A78BFA);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            letter-spacing: -0.5px;
+        }
+        .tagline {
+            font-size: 12px;
+            color: #9CA3AF;
+            font-weight: 600;
+            margin-top: 8px;
+            letter-spacing: 1.5px;
+        }
+
+        /* main content */
+        .fortress-body {
+            padding: 28px 24px 38px;
+        }
+
+        /* device id modern card - with improved copy button */
+        .id-glass {
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 32px;
+            padding: 16px 20px;
+            margin-bottom: 28px;
+            border: 1px solid rgba(99,102,241,0.4);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            backdrop-filter: blur(4px);
+        }
+        .id-left {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex: 2;
+            min-width: 0;
+        }
+        .id-icon {
+            width: 48px;
+            height: 48px;
+            background: rgba(79,70,229,0.25);
+            border-radius: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            color: #818CF8;
+            flex-shrink: 0;
+        }
+        .id-info {
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            flex: 1;
+        }
+        .id-label {
+            font-size: 10px;
+            font-weight: 800;
+            color: #6B7280;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .id-value {
+            font-size: 14px;
+            font-weight: 700;
+            font-family: 'Courier New', monospace;
+            background: #0F0B1E;
+            padding: 6px 12px;
+            border-radius: 40px;
+            color: #E0E7FF;
+            letter-spacing: 0.5px;
+            word-break: break-all;
+            display: inline-block;
+            max-width: 100%;
+        }
+        .copy-btn-id {
+            background: rgba(99,102,241,0.2);
+            padding: 10px 18px;
+            border-radius: 40px;
+            font-size: 13px;
+            font-weight: 700;
+            color: #C7D2FE;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            border: none;
+            flex-shrink: 0;
+        }
+        .copy-btn-id:active { 
+            background: #4F46E5; 
+            color: white; 
+            transform: scale(0.95);
+        }
+        .copy-btn-id i {
+            font-size: 14px;
+        }
+        .copy-feedback {
+            position: fixed;
+            bottom: 100px;
+            left: 50%;
+            transform: translateX(-50%) translateY(20px);
+            background: #10B981;
+            color: white;
+            padding: 8px 20px;
+            border-radius: 40px;
+            font-size: 13px;
+            font-weight: 600;
+            z-index: 200;
+            opacity: 0;
+            transition: all 0.3s ease;
+            pointer-events: none;
+            white-space: nowrap;
+        }
+        .copy-feedback.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* status row */
+        .connection-pulse {
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 80px;
+            padding: 10px 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 28px;
+            border: 1px solid #252542;
+        }
+        .fb-status-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .pulse-dot {
+            width: 10px;
+            height: 10px;
+            background: #10B981;
+            border-radius: 50%;
+            box-shadow: 0 0 8px #10B981;
+            animation: pulseGreen 1.6s infinite;
+        }
+        .pulse-dot.off { background: #EF4444; box-shadow: none; animation: none; }
+        @keyframes pulseGreen {
+            0% { opacity: 0.4; transform: scale(0.7);}
+            100% { opacity: 1; transform: scale(1.2);}
+        }
+        .fb-text { font-size: 13px; font-weight: 600; color: #CBD5E1; }
+        .badge-secure { background: #1E1B3A; padding: 4px 12px; border-radius: 50px; font-size: 10px; font-weight: 800; color: #A78BFA; }
+
+        /* prime button */
+        .prime-access-btn {
+            width: 100%;
+            background: linear-gradient(105deg, #4F46E5, #9333EA);
+            border: none;
+            padding: 18px 20px;
+            border-radius: 80px;
+            font-weight: 800;
+            font-size: 18px;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            box-shadow: 0 12px 28px -8px rgba(79,70,229,0.5);
+            margin-bottom: 28px;
+        }
+        .prime-access-btn:active { transform: scale(0.97); }
+        .prime-access-btn.loading { opacity: 0.6; pointer-events: none; }
+
+        /* info cards */
+        .feature-grid {
+            display: flex;
+            gap: 14px;
+            justify-content: center;
+        }
+        .feature {
+            background: rgba(0,0,0,0.3);
+            border-radius: 28px;
+            padding: 12px;
+            text-align: center;
+            flex: 1;
+            border: 1px solid #2A2545;
+        }
+        .feature i { font-size: 22px; color: #818CF8; margin-bottom: 6px; display: block; }
+        .feature span { font-size: 10px; font-weight: 600; color: #9CA3AF; }
+
+        /* redirect overlay */
+        .redirect-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.85);
+            backdrop-filter: blur(12px);
+            z-index: 999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            gap: 24px;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.5s ease;
+        }
+        .redirect-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        .spinner-large {
+            width: 70px;
+            height: 70px;
+            border: 4px solid rgba(99,102,241,0.3);
+            border-top: 4px solid #A78BFA;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .redirect-text {
+            color: white;
+            font-weight: 700;
+            font-size: 20px;
+            letter-spacing: 1px;
+        }
+
+        /* toast notification */
+        .toast-notify {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: #18182F;
+            backdrop-filter: blur(20px);
+            padding: 12px 24px;
+            border-radius: 60px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: white;
+            z-index: 150;
+            transition: transform 0.4s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+            border-left: 4px solid #4F46E5;
+            font-weight: 600;
+            font-size: 14px;
+        }
+        .toast-notify.show {
+            transform: translateX(-50%) translateY(0);
+        }
+        
+        /* footer */
+        .footer-note {
+            text-align: center;
+            font-size: 10px;
+            color: #4B4668;
+            margin-top: 20px;
+        }
+
+        .copy-btn-id:hover {
+            background: rgba(99,102,241,0.4);
+        }
+    </style>
+</head>
+<body>
+
+<div class="grid-bg"></div>
+<div class="glow-spot"></div>
+<div class="glow-spot glow-spot-2"></div>
+
+<div class="auth-fortress" id="authCard">
+    <div class="fortress-header">
+        <div class="logo-badge">
+            <i class="fas fa-dragon"></i>
+        </div>
+        <h1>ERROX LOGIN</h1>
+        <div class="tagline">✦ ✦</div>
+    </div>
+    <div class="fortress-body">
+        <!-- DEVICE ID SECTION -->
+        <div class="id-glass">
+            <div class="id-left">
+                <div class="id-icon">
+                    <i class="fas fa-fingerprint"></i>
+                </div>
+                <div class="id-info">
+                    <span class="id-label">DEVICE SERIAL</span>
+                    <span class="id-value" id="deviceIdText">Loading...</span>
+                </div>
+            </div>
+            <button class="copy-btn-id" id="copyDeviceBtn" onclick="copyDeviceID()">
+                <i class="fas fa-copy"></i> COPY ID
+            </button>
+        </div>
+        
+        <!-- Firebase Connection Status -->
+        <div class="connection-pulse">
+            <div class="fb-status-left">
+                <div class="pulse-dot" id="fbPulseDot"></div>
+                <span class="fb-text" id="fbStatusMsg">Connecting to Firebase</span>
+            </div>
+            <div class="badge-secure"><i class="fas fa-shield-alt"></i> ENCRYPTED</div>
+        </div>
+        
+        <!-- MAIN AUTH BUTTON -->
+        <button class="prime-access-btn" id="authBtn" onclick="triggerAccess()">
+            <i class="fas fa-unlock-alt"></i> GRANT ACCESS & REDIRECT
+        </button>
+        
+        <!-- feature preview -->
+        <div class="feature-grid">
+            <div class="feature"><i class="fas fa-bolt"></i><span>LOW LATENCY</span></div>
+            <div class="feature"><i class="fas fa-chart-line"></i><span>DEEP ANALYTICS</span></div>
+            <div class="feature"><i class="fas fa-cloud-upload-alt"></i><span>CLOUD SYNC</span></div>
+        </div>
+        <div class="footer-note">
+            <i class="fas fa-database"></i> Powered by Firebase • Real-time Auth
+        </div>
+    </div>
+</div>
+
+<!-- Copy feedback floating message -->
+<div id="copyFeedback" class="copy-feedback">
+    <i class="fas fa-check-circle"></i> Device ID Copied!
+</div>
+
+<!-- Redirect overlay (shows when access granted) -->
+<div id="redirectOverlay" class="redirect-overlay">
+    <div class="spinner-large"></div>
+    <div class="redirect-text">ACCESS GRANTED • REDIRECTING TO MAIN...</div>
+    <div style="color:#A78BFA; font-size:14px;">ERROX MODZ</div>
+</div>
+
+<div id="globalToast" class="toast-notify">
+    <i class="fas fa-info-circle" style="color:#818CF8"></i>
+    <span id="toastMessage">Ready</span>
+</div>
+
+<script>
+    // ----------------------------- FIREBASE CONFIGURATION -----------------------------
+    const firebaseConfig = {
+        apiKey: "AIzaSyAQ9_rBGcZkHrAOXzNd4xeLVVqqqMGJQPE",
+        databaseURL: "https://exam-65f1f-default-rtdb.firebaseio.com",
+        projectId: "exam-65f1f"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const database = firebase.database();
+
+    // ----------------------------- DEVICE ID (normal readable) -----------------------------
+    let deviceID = localStorage.getItem('errox_device_sdk');
+    if (!deviceID) {
+        const rand = Math.random().toString(36).substring(2, 12).toUpperCase();
+        const timeCode = Date.now().toString(36).slice(-6);
+        deviceID = `-${rand}-${timeCode}`;
+        localStorage.setItem('ERROX_device_sdk', deviceID);
+    }
+    document.getElementById('deviceIdText').innerText = deviceID;
+
+    // ----------------------------- IMPROVED COPY FUNCTION -----------------------------
+    window.copyDeviceID = function() {
+        const deviceId = deviceID;
+        
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(deviceId).then(() => {
+                showCopyFeedback();
+                showToast("Device ID copied to clipboard!", false);
+            }).catch(err => {
+                console.error('Clipboard API failed: ', err);
+                fallbackCopyToClipboard(deviceId);
+            });
+        } else {
+            fallbackCopyToClipboard(deviceId);
+        }
+    };
+    
+    function fallbackCopyToClipboard(text) {
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.style.position = 'fixed';
+        textarea.style.top = '-9999px';
+        textarea.style.left = '-9999px';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        textarea.setSelectionRange(0, text.length);
+        
+        try {
+            const successful = document.execCommand('copy');
+            if (successful) {
+                showCopyFeedback();
+                showToast("Device ID copied to clipboard!", false);
+            } else {
+                showToast("Press Ctrl+C to copy ID", true);
+            }
+        } catch (err) {
+            console.error('Fallback copy error: ', err);
+            showToast("Unable to copy. Select and copy manually.", true);
+        }
+        
+        document.body.removeChild(textarea);
+    }
+    
+    function showCopyFeedback() {
+        const feedback = document.getElementById('copyFeedback');
+        feedback.classList.add('show');
+        setTimeout(() => {
+            feedback.classList.remove('show');
+        }, 1500);
+        
+        const copyBtn = document.getElementById('copyDeviceBtn');
+        copyBtn.style.background = '#10B981';
+        copyBtn.style.color = 'white';
+        setTimeout(() => {
+            copyBtn.style.background = '';
+            copyBtn.style.color = '';
+        }, 300);
+    }
+
+    // ----------------------------- UI Helpers -----------------------------
+    function showToast(msg, isError = false) {
+        const toast = document.getElementById('globalToast');
+        const txtSpan = document.getElementById('toastMessage');
+        txtSpan.innerText = msg;
+        toast.classList.add('show');
+        if(isError) {
+            toast.style.borderLeftColor = "#F43F5E";
+        } else {
+            toast.style.borderLeftColor = "#4F46E5";
+        }
+        setTimeout(() => {
+            toast.classList.remove('show');
+        }, 2800);
+    }
+
+    // Firebase connection indicator
+    const fbPulse = document.getElementById('fbPulseDot');
+    const fbMsgSpan = document.getElementById('fbStatusMsg');
+    const connectedRef = database.ref('.info/connected');
+    connectedRef.on('value', (snap) => {
+        if(snap.val() === true) {
+            fbPulse.classList.remove('off');
+            fbMsgSpan.innerText = 'Firebase • Real-time Active';
+        } else {
+            fbPulse.classList.add('off');
+            fbMsgSpan.innerText = 'Firebase • Connecting...';
+        }
+    });
+
+    // ----------------------------- REDIRECT TO MAIN.HTML -----------------------------
+    // When access is granted, redirect to Main.html (same directory)
+    const REDIRECT_URL = "Main.html";
+    
+    // ----------------------------- AUTHENTICATION & REDIRECT LOGIC -----------------------------
+    let authInProgress = false;
+    const authButton = document.getElementById('authBtn');
+    
+    window.triggerAccess = async function() {
+        if (authInProgress) return;
+        authInProgress = true;
+        
+        const originalHTML = authButton.innerHTML;
+        authButton.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> VERIFYING SUBSCRIPTION...';
+        authButton.classList.add('loading');
+        
+        try {
+            // Check if user already has valid subscription in Firebase
+            const snapshot = await database.ref('users/' + deviceID).once('value');
+            const userData = snapshot.val();
+            const now = Date.now();
+            
+            let isAuthorized = false;
+            if (userData && userData.expiry && userData.expiry > now) {
+                isAuthorized = true;
+                await database.ref('users/' + deviceID + '/lastLogin').set(now);
+                showToast("✅ VALID SUBSCRIPTION FOUND! Redirecting to Main.html...", false);
+            } 
+            else {
+                // No valid subscription: register pending device for admin activation
+                await database.ref('pending_devices/' + deviceID).set({
+                    id: deviceID,
+                    timestamp: now,
+                    status: 'pending',
+                    deviceInfo: navigator.userAgent.slice(0, 80)
+                });
+                showToast("⛔ ACCESS DENIED: No active subscription. Contact Admin @EROX_OPG", true);
+                authButton.innerHTML = originalHTML;
+                authButton.classList.remove('loading');
+                authInProgress = false;
+                return;
+            }
+            
+            // If authorized -> SHOW OVERLAY & REDIRECT to Main.html
+            if (isAuthorized) {
+                const overlay = document.getElementById('redirectOverlay');
+                overlay.classList.add('active');
+                
+                // Store access log
+                await database.ref('access_logs/' + deviceID).push({
+                    timestamp: now,
+                    action: 'redirect_granted',
+                    target_url: REDIRECT_URL
+                });
+                
+                // Redirect to Main.html after animation
+                setTimeout(() => {
+                    window.location.href = REDIRECT_URL;
+                }, 1800);
+            }
+        } catch (err) {
+            console.error("Firebase auth error", err);
+            showToast("Network or Firebase error. Please check connection.", true);
+            authButton.innerHTML = originalHTML;
+            authButton.classList.remove('loading');
+            authInProgress = false;
+        }
+    };
+    
+    // Pre-check if session already exists
+    async function checkPreAuthSession() {
+        try {
+            const snap = await database.ref('users/' + deviceID).once('value');
+            const user = snap.val();
+            if (user && user.expiry && user.expiry > Date.now()) {
+                showToast("✨ Your device is PREMIUM active! Click 'GRANT ACCESS' to enter Main.html", false);
+                document.getElementById('authCard').style.borderColor = "#A78BFA";
+            } else {
+                showToast("🔓 Normal device • Press button to verify subscription", false);
+            }
+        } catch(e) {
+            console.log("Pre-check error", e);
+        }
+    }
+    
+    // Listen for realtime subscription upgrades
+    function listenForSubscriptionUpgrade() {
+        const userRef = database.ref('users/' + deviceID + '/expiry');
+        userRef.on('value', (snap) => {
+            const expiryVal = snap.val();
+            if (expiryVal && expiryVal > Date.now()) {
+                showToast("🎉 SUBSCRIPTION ACTIVATED! Click GRANT ACCESS to enter Main.html", false);
+                document.getElementById('authCard').style.boxShadow = "0 0 0 2px #8B5CF6 inset";
+                setTimeout(() => {
+                    document.getElementById('authCard').style.boxShadow = "";
+                }, 2000);
+            }
+        });
+    }
+    
+    // Update device presence in Firebase
+    function updateDevicePresence() {
+        database.ref('devices_online/' + deviceID).set({
+            online: true,
+            lastSeen: Date.now(),
+            userAgent: navigator.userAgent.slice(0, 100)
+        });
+        window.addEventListener('beforeunload', () => {
+            database.ref('devices_online/' + deviceID).remove();
+        });
+    }
+    
+    // Initialize all listeners
+    window.onload = () => {
+        document.getElementById('deviceIdText').innerText = deviceID;
+        updateDevicePresence();
+        checkPreAuthSession();
+        listenForSubscriptionUpgrade();
+        showToast("🔐 Firebase Gateway • Verify subscription to access Main.html", false);
+    };
+    
+    const style = document.createElement('style');
+    style.textContent = `
+        .off { background-color: #ef4444 !important; box-shadow: none !important; animation: none !important; }
+        .prime-access-btn i { transition: transform 0.2s; }
+    `;
+    document.head.appendChild(style);
+</script>
+</body>
+</html>

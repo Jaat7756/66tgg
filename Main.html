@@ -1,0 +1,1036 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title> PRO | Auto-Reset | 10K+ Pattern AI</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body { background: #000000; overflow: hidden; font-family: 'Outfit', sans-serif; }
+
+    :root {
+      --neon-green: #00ff88;
+      --neon-green-dark: #00cc66;
+      --neon-green-glow: rgba(0, 255, 136, 0.4);
+      --dark-bg: #000000;
+      --card-bg: rgba(10, 10, 15, 0.9);
+      --text: #ffffff;
+      --text-dim: #88ffaa;
+      --border: rgba(0, 255, 136, 0.25);
+      --radius: 20px;
+      --success: #00ff88;
+      --loss: #ff3366;
+      --orange: #ff9f43;
+      --blue: #3b82f6;
+      --red: #ff3366;
+      --violet: #b266ff;
+    }
+
+    .phone {
+      width: 100%;
+      max-width: 400px;
+      height: 100vh;
+      height: 100dvh;
+      max-height: 844px;
+      background: #000000;
+      margin: 0 auto;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 0 50px rgba(0, 255, 136, 0.15);
+    }
+
+    .screens-container {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .screen {
+      height: 100%;
+      width: 100%;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 16px 16px 24px;
+      background: #000000;
+      scroll-behavior: smooth;
+    }
+    
+    .screen.hidden {
+      display: none;
+    }
+    
+    .screen::-webkit-scrollbar {
+      width: 5px;
+    }
+    .screen::-webkit-scrollbar-track {
+      background: rgba(0, 255, 136, 0.1);
+      border-radius: 10px;
+    }
+    .screen::-webkit-scrollbar-thumb {
+      background: var(--neon-green);
+      border-radius: 10px;
+    }
+
+    @keyframes glowPulse {
+      0%, 100% { text-shadow: 0 0 5px var(--neon-green-glow); }
+      50% { text-shadow: 0 0 20px var(--neon-green); }
+    }
+    @keyframes winFlash {
+      0% { background: rgba(0, 255, 136, 0); transform: scale(1); border-left-color: var(--success); }
+      50% { background: rgba(0, 255, 136, 0.3); transform: scale(1.02); border-left-color: var(--success); box-shadow: 0 0 20px var(--success); }
+      100% { background: rgba(0, 255, 136, 0.08); transform: scale(1); border-left-color: var(--success); }
+    }
+    @keyframes lossFlash {
+      0% { background: rgba(255, 51, 102, 0); transform: scale(1); border-left-color: var(--loss); }
+      50% { background: rgba(255, 51, 102, 0.3); transform: scale(1.02); border-left-color: var(--loss); box-shadow: 0 0 20px var(--loss); }
+      100% { background: rgba(255, 51, 102, 0.08); transform: scale(1); border-left-color: var(--loss); }
+    }
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes bounceIn {
+      0% { transform: scale(0.3); opacity: 0; }
+      50% { transform: scale(1.05); }
+      70% { transform: scale(0.95); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    @keyframes statPulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.08); text-shadow: 0 0 15px var(--neon-green); }
+      100% { transform: scale(1); }
+    }
+    @keyframes aiPulse {
+      0% { opacity: 0.6; text-shadow: 0 0 0px var(--neon-green); }
+      100% { opacity: 1; text-shadow: 0 0 8px var(--neon-green); }
+    }
+    @keyframes resetFlash {
+      0% { background: rgba(0, 255, 136, 0); border-color: var(--border); }
+      50% { background: rgba(0, 255, 136, 0.2); border-color: var(--neon-green); box-shadow: 0 0 20px var(--neon-green); }
+      100% { background: rgba(0, 255, 136, 0); border-color: var(--border); }
+    }
+    
+    .animate-win {
+      animation: winFlash 0.6s ease-out;
+    }
+    .animate-loss {
+      animation: lossFlash 0.6s ease-out;
+    }
+    .stat-updated {
+      animation: statPulse 0.4s ease-out;
+    }
+    .reset-animation {
+      animation: resetFlash 0.5s ease-out;
+    }
+
+    .navbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 20px 12px;
+      background: rgba(0, 0, 0, 0.95);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+      z-index: 10;
+    }
+    .navbar-left h2 {
+      font-size: 20px;
+      font-weight: 900;
+      background: linear-gradient(135deg, #fff, var(--neon-green));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      letter-spacing: -0.5px;
+      animation: glowPulse 2s infinite;
+    }
+    .navbar-left p {
+      font-size: 10px;
+      color: var(--neon-green);
+      letter-spacing: 2px;
+      margin-top: 2px;
+      text-shadow: 0 0 5px var(--neon-green-glow);
+    }
+    .period-badge {
+      background: rgba(0, 255, 136, 0.1);
+      border-radius: 30px;
+      padding: 8px 16px;
+      border: 1px solid var(--border);
+      text-align: center;
+      transition: all 0.3s ease;
+    }
+    .period-badge:hover {
+      box-shadow: 0 0 15px var(--neon-green-glow);
+    }
+    .period-label {
+      font-size: 9px;
+      color: var(--text-dim);
+      letter-spacing: 1px;
+    }
+    .period-number {
+      font-size: 18px;
+      font-weight: 900;
+      color: var(--neon-green);
+      font-family: 'Orbitron', monospace;
+      text-shadow: 0 0 5px var(--neon-green-glow);
+    }
+    .period-small {
+      font-size: 11px;
+      color: var(--text-dim);
+      font-family: monospace;
+      margin-top: 2px;
+    }
+
+    .ai-badge {
+      background: rgba(0, 255, 136, 0.2);
+      border-radius: 20px;
+      padding: 4px 10px;
+      font-size: 9px;
+      font-weight: 800;
+      color: var(--neon-green);
+      text-align: center;
+      margin-bottom: 10px;
+      display: inline-block;
+      animation: aiPulse 1s ease-in-out infinite alternate;
+    }
+
+    .mp-box {
+      background: var(--card-bg);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 16px;
+      margin-bottom: 16px;
+      animation: fadeInUp 0.5s ease-out;
+    }
+    .mp-box-title {
+      text-align: center;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 2px;
+      margin-bottom: 16px;
+      color: var(--neon-green);
+      text-transform: uppercase;
+      text-shadow: 0 0 3px var(--neon-green-glow);
+    }
+    .mp-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px;
+      justify-items: center;
+    }
+    
+    .mp-ball {
+      width: 100%;
+      max-width: 64px;
+      aspect-ratio: 1/1;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      font-weight: 900;
+      font-family: 'Orbitron', monospace;
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.34, 1.2, 0.64, 1);
+      position: relative;
+      border: 2px solid rgba(0, 255, 136, 0.3);
+    }
+    .mp-ball:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 15px var(--neon-green-glow);
+    }
+    
+    .mp-ball[data-color="green"] {
+      background: linear-gradient(145deg, #00cc66, #009944);
+      color: white;
+      border-color: #00ff88;
+    }
+    .mp-ball[data-color="red"] {
+      background: linear-gradient(145deg, #ff3366, #cc0044);
+      color: white;
+      border-color: #ff6699;
+    }
+    .mp-ball[data-color="violet"] {
+      background: linear-gradient(145deg, #b266ff, #8a2be2);
+      color: white;
+      border-color: #cc99ff;
+    }
+    .mp-ball[data-color="dual-red-violet"] {
+      background: linear-gradient(135deg, #ff3366 50%, #b266ff 50%);
+      color: white;
+      border-color: #ff6699;
+    }
+    .mp-ball[data-color="dual-green-violet"] {
+      background: linear-gradient(135deg, #00ff88 50%, #b266ff 50%);
+      color: white;
+      border-color: #00ff88;
+    }
+    
+    .mp-ball.active-num {
+      transform: scale(1.15);
+      filter: brightness(1.2);
+      box-shadow: 0 0 20px rgba(255, 255, 255, 0.5);
+      border-width: 3px;
+    }
+
+    .mp-color-row { display: flex; gap: 12px; }
+    .mp-color-btn {
+      flex: 1; height: 56px; border: none; border-radius: 16px;
+      font-size: 14px; font-weight: 900; color: white; cursor: pointer;
+      text-transform: uppercase; letter-spacing: 1.5px; transition: all 0.2s;
+    }
+    .mp-color-btn:hover { transform: scale(1.02); filter: brightness(1.1); }
+    .mp-green { background: linear-gradient(135deg, #00ff88, #00cc66); box-shadow: 0 0 10px rgba(0,255,136,0.3); }
+    .mp-violet { background: linear-gradient(135deg, #b266ff, #8a2be2); box-shadow: 0 0 10px rgba(178,102,255,0.3); }
+    .mp-red { background: linear-gradient(135deg, #ff3366, #cc0044); box-shadow: 0 0 10px rgba(255,51,102,0.3); }
+    .mp-active-green { transform: scale(1.02); box-shadow: 0 0 25px #00ff88; border: 2px solid #00ff88; }
+    .mp-active-red { transform: scale(1.02); box-shadow: 0 0 25px #ff3366; border: 2px solid #ff3366; }
+    .mp-active-violet { transform: scale(1.02); box-shadow: 0 0 25px #b266ff; border: 2px solid #b266ff; }
+
+    .mp-size-row { display: flex; gap: 12px; }
+    .mp-size-btn {
+      flex: 1; height: 56px; border-radius: 16px; background: rgba(0,255,136,0.1);
+      border: 1.5px solid var(--border); font-size: 15px; font-weight: 900;
+      color: var(--text-dim); cursor: pointer; text-transform: uppercase;
+      transition: all 0.2s;
+    }
+    .mp-size-btn:hover { transform: scale(1.02); }
+    #bigBtn { background: linear-gradient(135deg, #ff9f43, #ff6b35); color: white; }
+    #smallBtn { background: linear-gradient(135deg, #3b82f6, #2563eb); color: white; }
+    .mp-size-active {
+      transform: scale(1.05);
+      box-shadow: 0 0 25px rgba(0,255,136,0.5);
+      filter: brightness(1.1);
+    }
+
+    .premium-btn {
+      background: linear-gradient(135deg, #00ff88, #00cc66, #009944);
+      border: none;
+      border-radius: 30px;
+      padding: 18px;
+      width: 100%;
+      font-size: 16px;
+      font-weight: 900;
+      color: black;
+      cursor: pointer;
+      margin-bottom: 16px;
+      position: relative;
+      overflow: hidden;
+      text-shadow: none;
+      transition: transform 0.1s;
+    }
+    .premium-btn:active { transform: scale(0.97); }
+    .premium-btn::before {
+      content: ''; position: absolute; top: -50%; left: -50%;
+      width: 200%; height: 200%;
+      background: conic-gradient(transparent, rgba(255,255,255,0.4), transparent);
+      animation: spin 3s linear infinite;
+      pointer-events: none;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .live-strip {
+      background: var(--card-bg);
+      border-radius: 20px;
+      padding: 12px 16px;
+      border: 1px solid var(--border);
+      margin-top: 8px;
+      margin-bottom: 20px;
+      animation: fadeInUp 0.6s ease-out;
+    }
+    .live-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--neon-green);
+    }
+    #live-patterns { display: flex; gap: 10px; overflow-x: auto; scrollbar-width: none; }
+    #live-patterns::-webkit-scrollbar { display: none; }
+    .history-chip {
+      min-width: 50px; height: 50px; border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 900; font-size: 18px; font-family: 'Orbitron', monospace;
+      color: white; border: 1px solid var(--border); flex-shrink: 0;
+      transition: transform 0.2s;
+    }
+    .history-chip:hover { transform: scale(1.05); }
+
+    .stats-screen, .history-screen {
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      padding: 20px;
+      border: 1px solid var(--border);
+      animation: fadeInUp 0.5s ease-out;
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .stat-card-pro {
+      background: rgba(0, 0, 0, 0.5);
+      border-radius: 16px;
+      padding: 16px;
+      text-align: center;
+      border: 1px solid var(--border);
+      transition: all 0.3s;
+    }
+    .stat-card-pro:hover {
+      border-color: var(--neon-green);
+      box-shadow: 0 0 15px var(--neon-green-glow);
+    }
+    .stat-icon {
+      font-size: 28px;
+      color: var(--neon-green);
+      margin-bottom: 8px;
+    }
+    .stat-value-pro {
+      font-size: 32px;
+      font-weight: 900;
+      font-family: 'Orbitron', monospace;
+      color: var(--neon-green);
+      text-shadow: 0 0 5px var(--neon-green-glow);
+    }
+    .stat-label-pro {
+      font-size: 11px;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-top: 4px;
+    }
+    .streak-box {
+      background: rgba(0, 0, 0, 0.5);
+      border-radius: 16px;
+      padding: 16px;
+      text-align: center;
+      border: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+    .streak-label {
+      font-size: 11px;
+      color: var(--text-dim);
+      letter-spacing: 1px;
+    }
+    .streak-value {
+      font-size: 28px;
+      font-weight: 900;
+      font-family: 'Orbitron', monospace;
+      color: var(--orange);
+    }
+    .winrate-bar {
+      background: rgba(255,255,255,0.1);
+      border-radius: 10px;
+      height: 8px;
+      overflow: hidden;
+      margin-top: 12px;
+    }
+    .winrate-fill {
+      background: linear-gradient(90deg, var(--neon-green), var(--success));
+      height: 100%;
+      border-radius: 10px;
+      transition: width 0.5s ease;
+      width: 0%;
+    }
+
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 16px;
+      max-height: 500px;
+      overflow-y: auto;
+    }
+    .history-list::-webkit-scrollbar {
+      width: 3px;
+    }
+    .history-item {
+      background: rgba(10, 10, 15, 0.8);
+      border-radius: 14px;
+      padding: 12px 14px;
+      border-left: 4px solid;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border: 1px solid var(--border);
+      transition: all 0.3s ease;
+      animation: fadeInUp 0.4s ease-out;
+    }
+    .history-item.win { 
+      border-left-color: var(--success); 
+      background: rgba(0,255,136,0.05);
+    }
+    .history-item.loss { 
+      border-left-color: var(--loss); 
+      background: rgba(255,51,102,0.05);
+    }
+    .history-period { font-weight: 700; color: var(--neon-green); font-family: monospace; font-size: 12px; }
+    .history-prediction { font-size: 12px; color: var(--text-dim); margin-top: 4px; }
+    .history-number {
+      font-weight: 900;
+      font-size: 22px;
+      font-family: 'Orbitron', monospace;
+    }
+    .history-status { 
+      font-weight: 800; 
+      font-size: 11px; 
+      padding: 5px 12px; 
+      border-radius: 30px;
+      display: inline-block;
+      transition: all 0.3s;
+    }
+    .status-win { 
+      background: var(--success); 
+      color: black;
+      box-shadow: 0 0 10px rgba(0,255,136,0.5);
+    }
+    .status-loss { 
+      background: var(--loss); 
+      color: white;
+    }
+    .status-pending { background: #ff9f43; color: black; }
+
+    .bottom-nav {
+      background: rgba(0, 0, 0, 0.95);
+      backdrop-filter: blur(20px);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      padding: 10px 20px 20px;
+      flex-shrink: 0;
+    }
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      transition: all 0.2s;
+      opacity: 0.6;
+    }
+    .nav-item:hover { transform: translateY(-2px); }
+    .nav-item.active { opacity: 1; }
+    .nav-icon { font-size: 22px; color: var(--text-dim); transition: all 0.2s; }
+    .nav-label { font-size: 11px; font-weight: 600; color: var(--text-dim); }
+    .nav-item.active .nav-icon { color: var(--neon-green); text-shadow: 0 0 8px var(--neon-green-glow); }
+    .nav-item.active .nav-label { color: var(--neon-green); }
+
+    .toast {
+      position: fixed; bottom: 100px; left: 50%; transform: translateX(-50%);
+      background: rgba(0,0,0,0.95); border: 1px solid var(--neon-green);
+      color: var(--neon-green); padding: 12px 24px; border-radius: 40px;
+      font-size: 12px; font-weight: 700; z-index: 1000;
+      display: none; white-space: nowrap;
+      text-shadow: 0 0 3px var(--neon-green-glow);
+      animation: bounceIn 0.4s ease-out;
+    }
+    .toast.show { display: block; }
+
+    .dim-layer .mp-ball:not(.active-num),
+    .dim-layer .mp-color-btn:not(.mp-active-green):not(.mp-active-red):not(.mp-active-violet),
+    .dim-layer .mp-size-btn:not(.mp-size-active) {
+      opacity: 0.25; filter: blur(1.5px); transition: 0.3s;
+    }
+    
+    .scroll-hint {
+      text-align: center;
+      font-size: 10px;
+      color: var(--neon-green);
+      margin: 8px 0;
+      animation: pulse 1.5s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 0.4; text-shadow: none; }
+      50% { opacity: 1; text-shadow: 0 0 5px var(--neon-green-glow); }
+    }
+    
+    .rule-badge {
+      font-size: 9px;
+      color: var(--orange);
+      text-align: center;
+      margin-bottom: 8px;
+      background: rgba(255,159,67,0.1);
+      padding: 4px;
+      border-radius: 12px;
+    }
+  </style>
+</head>
+<body>
+<div class="phone">
+  <div class="navbar">
+    <div class="navbar-left">
+      <h2>ERROX<span style="color:var(--neon-green);">•PRO</span></h2>
+      <p> | 1MIN PREDICTOR</p>
+    </div>
+    <div class="period-badge">
+      <div class="period-label">CURRENT PERIOD</div>
+      <div class="period-number" id="periodNumber">--</div>
+      <div class="period-small" id="periodSmall">--</div>
+    </div>
+  </div>
+
+  <div class="screens-container">
+    <!-- HOME SCREEN -->
+    <div class="screen" id="homeScreen">
+      <div class="ai-badge"><i class="fas fa-microchip"></i></div>
+      <div class="rule-badge"><i class=""></i> </div>
+      <div id="predictorContainer">
+        <div class="mp-box">
+          <div class="mp-box-title"><i class=""></i> </div>
+          <div class="mp-grid" id="numberGrid"></div>
+        </div>
+        <div class="mp-box">
+          <div class="mp-box-title"><i class=""></i> </div>
+          <div class="mp-color-row">
+            <button class="mp-color-btn mp-green" id="greenBtn">GREEN</button>
+            <button class="mp-color-btn mp-violet" id="violetBtn">VIOLET</button>
+            <button class="mp-color-btn mp-red" id="redBtn">RED</button>
+          </div>
+        </div>
+        <div class="mp-box">
+          <div class="mp-box-title"><i class=""></i> </div>
+          <div class="mp-size-row">
+            <button class="mp-size-btn" id="bigBtn">BIG </button>
+            <button class="mp-size-btn" id="smallBtn">SMALL </button>
+          </div>
+        </div>
+      </div>
+      <button class="premium-btn" id="predictBtn"><span></span> PREDICT <span></span></button>
+      <div class="scroll-hint" id="scrollHint">
+        <i class="fas fa-arrow-down"></i> Scroll down for live results <i class="fas fa-arrow-down"></i>
+      </div>
+      <div class="live-strip" id="liveStrip">
+        <div class="live-header"><span><i class="fas fa-history"></i> LAST 10 RESULTS</span><span style="font-size:10px;">1MIN INTERVAL</span></div>
+        <div id="live-patterns"><div class="history-chip">--</div><div class="history-chip">--</div><div class="history-chip">--</div></div>
+      </div>
+    </div>
+
+    <!-- STATS SCREEN -->
+    <div class="screen hidden" id="statsScreen">
+      <div class="stats-screen">
+        <div class="stats-grid">
+          <div class="stat-card-pro">
+            <div class="stat-icon"><i class="fas fa-trophy"></i></div>
+            <div class="stat-value-pro" id="statTotalWins">0</div>
+            <div class="stat-label-pro">Total Wins</div>
+          </div>
+          <div class="stat-card-pro">
+            <div class="stat-icon"><i class="fas fa-skull-crossbones"></i></div>
+            <div class="stat-value-pro" id="statTotalLosses">0</div>
+            <div class="stat-label-pro">Total Losses</div>
+          </div>
+          <div class="stat-card-pro">
+            <div class="stat-icon"><i class="e"></i></div>
+            <div class="stat-value-pro" id="statWinRate">0%</div>
+            <div class="stat-label-pro">Win Rate</div>
+            <div class="winrate-bar">
+              <div class="winrate-fill" id="winrateFill" style="width:0%"></div>
+            </div>
+          </div>
+          <div class="stat-card-pro">
+            <div class="stat-icon"><i class="fas fa-fire"></i></div>
+            <div class="stat-value-pro" id="statStreak">0</div>
+            <div class="stat-label-pro">Current Streak</div>
+          </div>
+        </div>
+        <div class="streak-box">
+          <div class="streak-label"><i class="fas fa-chart-simple"></i> BEST STREAK</div>
+          <div class="streak-value" id="bestStreak">0</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- HISTORY SCREEN -->
+    <div class="screen hidden" id="historyScreen">
+      <div class="history-screen">
+        <div class="mp-box-title" style="margin-top: 0;"><i class="fas fa-list-timeline"></i> PREDICTION HISTORY</div>
+        <div class="history-list" id="historyListFull"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="bottom-nav">
+    <div class="nav-item active" data-screen="home">
+      <i class="fas fa-home nav-icon"></i>
+      <span class="nav-label">Home</span>
+    </div>
+    <div class="nav-item" data-screen="stats">
+      <i class="fas fa-chart-simple nav-icon"></i>
+      <span class="nav-label">Stats</span>
+    </div>
+    <div class="nav-item" data-screen="history">
+      <i class="fas fa-clock-rotate-left nav-icon"></i>
+      <span class="nav-label">History</span>
+    </div>
+  </div>
+
+  <div class="toast" id="toastMsg"></div>
+</div>
+
+<script>
+  const API_URL = "https://draw.ar-lottery01.com/WinGo/WinGo_1M/GetHistoryIssuePage.json";
+  
+  let currentPeriod = null;
+  let predictionsLock = false;
+  let predictionRecords = [];
+  let currentStreak = 0;
+  let bestStreak = 0;
+  
+  let selectedNumber = null;
+  let selectedColor = null;
+  let selectedSize = null;
+  
+  let toastTimeout = null;
+  
+  // ========== RESET FUNCTION - Clears all prediction state for new period ==========
+  function resetPredictionState() {
+    // Clear selections
+    selectedNumber = null;
+    selectedColor = null;
+    selectedSize = null;
+    
+    // Remove active highlights from UI
+    document.querySelectorAll('.mp-ball').forEach(b => b.classList.remove('active-num'));
+    document.querySelectorAll('.mp-color-btn').forEach(c => c.classList.remove('mp-active-green', 'mp-active-red', 'mp-active-violet'));
+    document.querySelectorAll('.mp-size-btn').forEach(s => s.classList.remove('mp-size-active'));
+    
+    // Remove dim layer
+    const containerDiv = document.getElementById('predictorContainer');
+    if(containerDiv) containerDiv.classList.remove('dim-layer');
+    
+    // Apply fresh AI prediction for the new period
+    applyAIPrediction();
+    
+    // Animate reset visual feedback
+    const badge = document.querySelector('.period-badge');
+    if(badge) badge.classList.add('reset-animation');
+    setTimeout(() => badge?.classList.remove('reset-animation'), 500);
+  }
+  
+  // AI Prediction Engine with pattern analysis based on historical data
+  function generateNumberPrediction(historicalNumbers) {
+    if(!historicalNumbers || historicalNumbers.length === 0) return Math.floor(Math.random() * 10);
+    const weights = [0,0,0,0,0,0,0,0,0,0];
+    for(let i=0; i<historicalNumbers.length; i++) {
+      const num = historicalNumbers[i];
+      const weight = Math.pow(1.2, historicalNumbers.length - i);
+      weights[num] += weight;
+      if(i < 3) weights[(num+1)%10] += weight * 0.4;
+      if(i < 2) weights[(num+5)%10] += weight * 0.3;
+    }
+    let total = weights.reduce((a,b)=>a+b,0);
+    if(total === 0) return Math.floor(Math.random() * 10);
+    let rand = Math.random() * total;
+    let sum = 0;
+    for(let i=0; i<=9; i++) {
+      sum += weights[i];
+      if(rand <= sum) return i;
+    }
+    return Math.floor(Math.random() * 10);
+  }
+  
+  function getColorFromNumber(num) {
+    if([1,3,7,9].includes(num)) return "GREEN";
+    if([2,4,6,8].includes(num)) return "RED";
+    if(num === 0) return "VIOLET,GREEN";
+    if(num === 5) return "GREEN, VIOLET";
+    return "VIOLET";
+  }
+  
+  function getSizeFromNumber(num) { return num >= 5 ? "BIG" : "SMALL"; }
+  
+  function getHistoricalNumbers() {
+    const chips = document.querySelectorAll('#live-patterns .history-chip');
+    const nums = [];
+    for(let chip of chips) {
+      const val = parseInt(chip.innerText);
+      if(!isNaN(val)) nums.push(val);
+    }
+    return nums;
+  }
+  
+  function applyAIPrediction() {
+    if(predictionsLock) return false;
+    const historical = getHistoricalNumbers();
+    const predictedNum = generateNumberPrediction(historical);
+    selectedNumber = predictedNum;
+    selectedColor = getColorFromNumber(predictedNum);
+    selectedSize = getSizeFromNumber(predictedNum);
+    
+    document.querySelectorAll('.mp-ball').forEach(b => b.classList.remove('active-num'));
+    const targetBall = document.querySelector(`.mp-ball[data-num="${predictedNum}"]`);
+    if(targetBall) targetBall.classList.add('active-num');
+    updateColorUI(selectedColor);
+    updateSizeUI(selectedSize);
+    
+    let colorMsg = selectedColor;
+    if(predictedNum === 0) colorMsg = "RED+VIOLET";
+    if(predictedNum === 5) colorMsg = "GREEN+VIOLET";
+    showToast(` : ${predictedNum} | ${colorMsg} | ${selectedSize}`);
+    return true;
+  }
+  
+  function showToast(msg, isError = false) {
+    const toast = document.getElementById('toastMsg');
+    if(!toast) return;
+    toast.textContent = msg;
+    toast.style.borderColor = isError ? '#ff3366' : 'var(--neon-green)';
+    toast.style.color = isError ? '#ff3366' : 'var(--neon-green)';
+    toast.classList.add('show');
+    if(toastTimeout) clearTimeout(toastTimeout);
+    toastTimeout = setTimeout(() => toast.classList.remove('show'), 2800);
+  }
+  
+  function updateStatsAndHistory() {
+    const wins = predictionRecords.filter(p => p.result === "win").length;
+    const losses = predictionRecords.filter(p => p.result === "loss").length;
+    const total = wins + losses;
+    const winRate = total > 0 ? Math.round((wins / total) * 100) : 0;
+    
+    let streak = 0;
+    for(let i = 0; i < predictionRecords.length; i++) {
+      if(predictionRecords[i].result === "win") streak++;
+      else if(predictionRecords[i].result === "loss") break;
+      else break;
+    }
+    currentStreak = streak;
+    if(currentStreak > bestStreak) bestStreak = currentStreak;
+    
+    document.getElementById('statTotalWins').innerText = wins;
+    document.getElementById('statTotalLosses').innerText = losses;
+    document.getElementById('statWinRate').innerText = `${winRate}%`;
+    document.getElementById('statStreak').innerText = currentStreak;
+    document.getElementById('bestStreak').innerText = bestStreak;
+    document.getElementById('winrateFill').style.width = `${winRate}%`;
+    
+    const historyContainer = document.getElementById('historyListFull');
+    if(historyContainer) {
+      if(predictionRecords.length === 0) {
+        historyContainer.innerHTML = '<div style="text-align:center;padding:40px;color:var(--text-dim);">No predictions yet. Click "PREDICT " on Home screen!</div>';
+      } else {
+        historyContainer.innerHTML = predictionRecords.map((rec, idx) => {
+          const isWin = rec.result === "win";
+          const statusClass = isWin ? "status-win" : (rec.result === "loss" ? "status-loss" : "status-pending");
+          const statusText = isWin ? "WIN" : (rec.result === "loss" ? "LOSS" : "PENDING");
+          const periodShort = rec.period ? rec.period.slice(-5) : "?";
+          let predColorShow = rec.predictedColor;
+          if(rec.predictedNumber === 0) predColorShow = "RED+VIOLET";
+          if(rec.predictedNumber === 5) predColorShow = "GREEN+VIOLET";
+          return `
+            <div class="history-item ${isWin ? 'win' : (rec.result === 'loss' ? 'loss' : '')}">
+              <div style="flex:1">
+                <div class="history-period">Period: ${periodShort}</div>
+                <div class="history-prediction">${rec.predictedNumber} |  ${predColorShow} |  ${rec.predictedSize}</div>
+                ${rec.result ? `<div class="history-prediction" style="font-size:10px;">✅ Actual: ${rec.actualNumber}</div>` : ''}
+              </div>
+              <div style="text-align: right;">
+                <div class="history-number" style="color: ${isWin ? 'var(--success)' : (rec.result === 'loss' ? 'var(--loss)' : '#ff9f43')};">${rec.actualNumber !== null ? rec.actualNumber : '?'}</div>
+                <div class="history-status ${statusClass}">${statusText}</div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+  }
+  
+  function checkWin(predNum, predColor, predSize, actualNum) {
+    const actualColor = getColorFromNumber(actualNum);
+    const actualSize = getSizeFromNumber(actualNum);
+    if(predNum === actualNum) return true;
+    if(predColor === actualColor) return true;
+    if((actualNum === 0 && predColor === "RED") || (actualNum === 5 && predColor === "VIOLET")) return true;
+    if(predSize === actualSize) return true;
+    return false;
+  }
+  
+  function getNumberBackground(num) {
+    if(num === 0) return "linear-gradient(135deg, #ff3366, #b266ff)";
+    if(num === 5) return "linear-gradient(135deg, #00ff88 50%, #b266ff 50%)";
+    if([1,3,7,9].includes(num)) return "linear-gradient(135deg, #00ff88, #00cc66)";
+    if([2,4,6,8].includes(num)) return "linear-gradient(135deg, #ff3366, #cc0044)";
+    return "linear-gradient(135deg, #b266ff, #8a2be2)";
+  }
+  
+  function formatPeriod(period) {
+    if(!period) return { full: "--", last5: "--", last3: "--" };
+    const p = String(period);
+    return { full: p, last5: p.slice(-5), last3: p.slice(-3) };
+  }
+  function updatePeriodDisplay(period) {
+    const f = formatPeriod(period);
+    document.getElementById('periodNumber').innerText = f.last5;
+    document.getElementById('periodSmall').innerText = `...${f.last3}`;
+  }
+  function updateColorUI(color) {
+    document.querySelectorAll('.mp-color-btn').forEach(c => c.classList.remove('mp-active-green','mp-active-red','mp-active-violet'));
+    if(color === "GREEN") document.getElementById('greenBtn')?.classList.add('mp-active-green');
+    else if(color === "RED") document.getElementById('redBtn')?.classList.add('mp-active-red');
+    else document.getElementById('violetBtn')?.classList.add('mp-active-violet');
+  }
+  function updateSizeUI(size) {
+    document.querySelectorAll('.mp-size-btn').forEach(s => s.classList.remove('mp-size-active'));
+    if(size === "BIG") document.getElementById('bigBtn')?.classList.add('mp-size-active');
+    else document.getElementById('smallBtn')?.classList.add('mp-size-active');
+  }
+  
+  function renderNumberGrid() {
+    const container = document.getElementById('numberGrid');
+    if(!container) return;
+    container.innerHTML = '';
+    for(let i=0; i<=9; i++) {
+      const ball = document.createElement('div');
+      ball.className = 'mp-ball';
+      ball.setAttribute('data-num', i);
+      ball.style.background = getNumberBackground(i);
+      ball.textContent = i;
+      ball.onclick = (function(num) {
+        return () => {
+          if(predictionsLock) { showToast("Prediction locked for this period!", true); return; }
+          document.querySelectorAll('.mp-ball').forEach(b => b.classList.remove('active-num'));
+          ball.classList.add('active-num');
+          selectedNumber = num;
+          selectedColor = getColorFromNumber(num);
+          selectedSize = getSizeFromNumber(num);
+          updateColorUI(selectedColor);
+          updateSizeUI(selectedSize);
+          showToast(`Manual: ${num} | ${selectedColor} | ${selectedSize}`);
+        };
+      })(i);
+      container.appendChild(ball);
+    }
+  }
+  
+  function setupManualButtons() {
+    document.getElementById('greenBtn').onclick = () => { if(!predictionsLock) { selectedColor="GREEN"; updateColorUI("GREEN"); showToast("Color: GREEN"); } };
+    document.getElementById('violetBtn').onclick = () => { if(!predictionsLock) { selectedColor="VIOLET"; updateColorUI("VIOLET"); showToast("Color: VIOLET"); } };
+    document.getElementById('redBtn').onclick = () => { if(!predictionsLock) { selectedColor="RED"; updateColorUI("RED"); showToast("Color: RED"); } };
+    document.getElementById('bigBtn').onclick = () => { if(!predictionsLock) { selectedSize="BIG"; updateSizeUI("BIG"); showToast("Size: BIG"); } };
+    document.getElementById('smallBtn').onclick = () => { if(!predictionsLock) { selectedSize="SMALL"; updateSizeUI("SMALL"); showToast("Size: SMALL"); } };
+  }
+  
+  async function runPrediction() {
+    if(predictionsLock) { showToast("Prediction already made for this period!", true); return; }
+    if(selectedNumber === null) { showToast("Auto-selecting AI prediction..."); applyAIPrediction(); }
+    if(selectedNumber === null) { showToast("Select a number first!", true); return; }
+    
+    predictionsLock = true;
+    const lockedPeriod = currentPeriod;
+    const predictionEntry = {
+      period: lockedPeriod,
+      predictedNumber: selectedNumber,
+      predictedColor: selectedColor,
+      predictedSize: selectedSize,
+      actualNumber: null,
+      result: null,
+      timestamp: Date.now()
+    };
+    predictionRecords.unshift(predictionEntry);
+    updateStatsAndHistory();
+    document.getElementById('predictorContainer')?.classList.add('dim-layer');
+    const btn = document.getElementById('predictBtn');
+    btn.innerHTML = '<span></span>  <span></span>';
+    btn.disabled = true;
+    setTimeout(() => {
+      btn.innerHTML = '<span></span> PREDICT <span>🎯</span>';
+      btn.disabled = false;
+      showToast(`✅ Locked for Period ${formatPeriod(lockedPeriod).last5}: ${selectedNumber} | ${selectedColor} | ${selectedSize}`);
+      document.getElementById('homeScreen').scrollTo({ top: document.getElementById('liveStrip').offsetTop - 20, behavior: 'smooth' });
+    }, 1000);
+  }
+  
+  async function fetchAndSync() {
+    try {
+      const res = await fetch(`${API_URL}?ts=${Date.now()}`);
+      const data = await res.json();
+      if(data && data.data && data.data.list && data.data.list.length > 0) {
+        const list = data.data.list;
+        const latest = list[0];
+        const latestIssue = String(latest.issueNumber);
+        const nextPeriod = (BigInt(latestIssue) + 1n).toString();
+        const oldPeriod = currentPeriod;
+        
+        // DETECT PERIOD CHANGE - RESET EVERYTHING
+        if(currentPeriod !== nextPeriod) {
+          currentPeriod = nextPeriod;
+          predictionsLock = false;
+          resetPredictionState(); // FULL RESET on new period
+          updatePeriodDisplay(currentPeriod);
+          showToast(`🔄 NEW PERIOD ${formatPeriod(currentPeriod).last5} | State Reset | Fresh AI Prediction`, false);
+        }
+        
+        const liveHistory = [];
+        for(let i=0; i<Math.min(list.length, 10); i++) {
+          let numVal = parseInt(list[i].number);
+          liveHistory.push(numVal);
+        }
+        
+        // Check for result of previous period prediction
+        if(list.length > 0 && oldPeriod !== null && oldPeriod !== undefined) {
+          const closedPeriod = String(list[0].issueNumber);
+          const actualNum = parseInt(list[0].number);
+          const pendingIndex = predictionRecords.findIndex(p => p.period === closedPeriod && !p.result);
+          if(pendingIndex !== -1) {
+            const pred = predictionRecords[pendingIndex];
+            const isWin = checkWin(pred.predictedNumber, pred.predictedColor, pred.predictedSize, actualNum);
+            pred.actualNumber = actualNum;
+            pred.result = isWin ? "win" : "loss";
+            predictionRecords[pendingIndex] = pred;
+            updateStatsAndHistory();
+            showToast(isWin ? `🎉 WIN! ${closedPeriod.slice(-5)} | ${actualNum}` : `❌ LOSS! ${closedPeriod.slice(-5)} | Actual ${actualNum}`, !isWin);
+            setTimeout(() => {
+              const firstItem = document.querySelector('#historyListFull .history-item');
+              if(firstItem) firstItem.classList.add(isWin ? 'animate-win' : 'animate-loss');
+              setTimeout(() => firstItem?.classList.remove('animate-win', 'animate-loss'), 600);
+            }, 50);
+          }
+        }
+        
+        const historyContainer = document.getElementById('live-patterns');
+        if(historyContainer && liveHistory.length) {
+          historyContainer.innerHTML = liveHistory.map(num => `<div class="history-chip" style="background:${getNumberBackground(num)};">${num}</div>`).join('');
+        }
+      }
+    } catch(err) { console.warn(err); }
+  }
+  
+  function initNavigation() {
+    const navs = document.querySelectorAll('.nav-item');
+    const screens = { home: document.getElementById('homeScreen'), stats: document.getElementById('statsScreen'), history: document.getElementById('historyScreen') };
+    navs.forEach(item => {
+      item.addEventListener('click', () => {
+        const id = item.getAttribute('data-screen');
+        navs.forEach(n => n.classList.remove('active'));
+        item.classList.add('active');
+        Object.values(screens).forEach(s => s?.classList.add('hidden'));
+        if(screens[id]) screens[id].classList.remove('hidden');
+        if(id === 'stats' || id === 'history') updateStatsAndHistory();
+      });
+    });
+  }
+  
+  function startWatcher() { fetchAndSync(); setInterval(fetchAndSync, 3200); }
+  
+  function init() {
+    renderNumberGrid();
+    setupManualButtons();
+    startWatcher();
+    initNavigation();
+    document.getElementById('predictBtn').onclick = runPrediction;
+    applyAIPrediction();
+    showToast("✅ Auto-Reset Active: New Period = Fresh Prediction State", false);
+  }
+  window.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
